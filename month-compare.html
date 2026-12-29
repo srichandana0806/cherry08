@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month Compare</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0712;--panel:#120d21;--line:#94a3b82b;--ink:#f1f5f9;--muted:#94a3b8;--accent:#a855f7;--up:#2dd4bf;--down:#fb7185}
+[data-theme=amber]{--bg:#100b05;--panel:#1c140a;--accent:#f59e0b}
+[data-theme=lime]{--bg:#080d06;--panel:#10180c;--accent:#a3e635}
+[data-theme=arctic]{--bg:#050c12;--panel:#0a1621;--accent:#22d3ee}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 55%),linear-gradient(#94a3b80b 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#94a3b80b 1px,transparent 1px) 0 0/36px 36px,var(--bg)}
+header,main{max-width:1180px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1,h2,.num{font-family:'Space Grotesk',system-ui,sans-serif}
+h1{margin-right:auto;font-size:24px}
+h2{font-size:18px;margin-bottom:12px}
+main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
+.panel{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:inset 0 1px #ffffff12,0 18px 40px -24px #000}
+.wide{grid-column:1/-1}
+.muted{color:var(--muted);font-size:13px}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--bg);font-weight:700}
+label{display:block;margin-bottom:12px;color:var(--muted);font-size:13px}
+label select,label input{display:block;width:100%;margin-top:4px}
+#themes{display:flex;gap:8px}
+#themes button{width:20px;height:20px;padding:0;border-radius:50%}
+#themes [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.verdict{--tone:var(--muted);border-top:3px solid var(--tone)}
+.up{--tone:var(--up)}.down{--tone:var(--down)}
+#badge{color:var(--tone);font-weight:700}
+#percent{font-size:clamp(48px,9vw,88px);line-height:1.1;color:var(--tone)}
+.scroll{overflow-x:auto}
+#chart svg{display:block;width:100%;min-width:620px;height:auto}
+#chart text{fill:var(--muted);font:12px 'JetBrains Mono',monospace}
+.bar{cursor:pointer;fill:#64748b66}
+.bar:hover{fill:#94a3b8aa}
+.bar.first{fill:#94a3b8}
+.bar.second{fill:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.up,td.down{color:var(--tone)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>VERO(Month compare)</h1>
+  <div id="themes" role="group" aria-label="Colour theme"></div>
+  <button id="export">Export CSV</button>
+</header>
+<main>
+  <section class="panel verdict" aria-live="polite">
+    <span id="badge"></span>
+    <p id="percent" class="num"></p>
+    <p id="sentence"></p>
+  </section>
+  <section class="panel">
+    <h2>Compare two months</h2>
+    <label>First month <select id="a"></select></label>
+    <label>Second month <select id="b"></select></label>
+    <button id="swap">Swap months</button>
+  </section>
+  <section class="panel wide">
+    <h2>Monthly revenue</h2>
+    <p class="muted">Select a bar to make it the second month.</p>
+    <div class="scroll"><div id="chart"></div></div>
+  </section>
+  <section class="panel">
+    <h2>Add or update a month</h2>
+    <form id="form">
+      <label>Month <input type="month" id="month" required></label>
+      <label>Revenue (₹) <input type="number" id="value" min="0" step="1" required></label>
+      <button class="primary">Save month</button>
+    </form>
+    <p id="status" class="muted" role="status"></p>
+  </section>
+  <section class="panel">
+    <h2>All months</h2>
+    <div class="scroll"><table><thead><tr><th>Month</th><th>Revenue</th><th>Change from previous</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main>
+<script>
+// Sample data: replace with your own or load it from an API.
+const sample = {
+  '2026-01': 420000, '2026-02': 388000, '2026-03': 465000, '2026-04': 512000,
+  '2026-05': 498000, '2026-06': 545000, '2026-07': 530000, '2026-08': 602000,
+  '2026-09': 575000, '2026-10': 648000, '2026-11': 710000, '2026-12': 684000
+};
+const $ = id => document.getElementById(id);
+
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+}
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+const data = load('monthData', { ...sample });
+const months = () => Object.keys(data).sort();
+const money = n => '₹' + n.toLocaleString('en-IN');
+const name = key => new Date(key + '-01T00:00').toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+
+// Change from one value to another. Percent is undefined when starting from zero.
+function compare(from, to) {
+  const diff = to - from;
+  const percent = from === 0 ? null : diff / from * 100;
+  const dir = diff > 0 ? 'up' : diff < 0 ? 'down' : 'same';
+  const label = { up: '▲ Increase', down: '▼ Decrease', same: '● No change' }[dir];
+  const text = percent === null ? (diff ? 'New' : '0%') : (diff > 0 ? '+' : '') + percent.toFixed(1) + '%';
+  return { diff, dir, label, text };
+}
+
+function fillSelects(first, second) {
+  for (const [id, chosen] of [['a', first], ['b', second]]) {
+    $(id).innerHTML = months().map(m => `<option value="${m}">${name(m)}</option>`).join('');
+    $(id).value = chosen;
+  }
+}
+
+function drawChart(a, b) {
+  const keys = months();
+  const width = Math.max(900, keys.length * 60), height = 320, base = 285;
+  const max = Math.max(...keys.map(k => data[k]), 1);
+  const step = (width - 20) / keys.length;
+  const bars = keys.map((k, i) => {
+    const h = data[k] / max * 240, x = 10 + i * step, mid = x + step / 2;
+    const cls = k === b ? 'second' : k === a ? 'first' : '';
+    const [month, year] = name(k).split(' ');
+    return `<rect class="bar ${cls}" data-month="${k}" x="${x + 8}" y="${base - h}" width="${step - 16}" height="${h}" rx="6" tabindex="0" role="button" aria-label="${name(k)}, ${money(data[k])}"><title>${name(k)}: ${money(data[k])}</title></rect>
+      <text x="${mid}" y="${base - h - 8}" text-anchor="middle">${Math.round(data[k] / 1000)}k</text>
+      <text x="${mid}" y="${base + 20}" text-anchor="middle">${month} ${year.slice(-2)}</text>`;
+  }).join('');
+  $('chart').innerHTML = `<svg viewBox="0 0 ${width} ${height}" style="min-width:${keys.length * 52}px">${bars}</svg>`;
+}
+
+function render() {
+  const a = $('a').value, b = $('b').value;
+  const r = compare(data[a], data[b]);
+  document.querySelector('.verdict').className = 'panel verdict ' + r.dir;
+  $('badge').textContent = r.label;
+  $('percent').textContent = r.text;
+  $('sentence').textContent = a === b
+    ? 'You picked the same month twice. Choose a different one to compare.'
+    : `${name(b)} (${money(data[b])}) compared with ${name(a)} (${money(data[a])}): ` +
+      (r.diff ? `${r.diff > 0 ? 'up' : 'down'} by ${money(Math.abs(r.diff))}.` : 'no difference.');
+  drawChart(a, b);
+  $('rows').innerHTML = months().map((m, i, all) => {
+    const c = i ? compare(data[all[i - 1]], data[m]) : null;
+    return `<tr><td>${name(m)}</td><td>${money(data[m])}</td><td class="${c ? c.dir : ''}">${c ? c.label.slice(0, 1) + ' ' + c.text : '—'}</td></tr>`;
+  }).join('');
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  [...$('themes').children].forEach(btn => btn.setAttribute('aria-pressed', btn.title === theme));
+  store('theme', theme);
+}
+
+for (const [theme, colour] of [['violet', '#a855f7'], ['amber', '#f59e0b'], ['lime', '#a3e635'], ['arctic', '#22d3ee']]) {
+  const btn = document.createElement('button');
+  btn.title = theme;
+  btn.ariaLabel = theme + ' theme';
+  btn.style.background = colour;
+  btn.onclick = () => setTheme(theme);
+  $('themes').append(btn);
+}
+
+$('a').onchange = $('b').onchange = render;
+$('swap').onclick = () => {
+  [$('a').value, $('b').value] = [$('b').value, $('a').value];
+  render();
+};
+function pick(event) {
+  const month = event.target.dataset.month;
+  if (!month) return;
+  $('b').value = month;
+  render();
+}
+$('chart').onclick = pick;
+$('chart').onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); }
+};
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const month = $('month').value, value = Number($('value').value);
+  if (!/^\d{4}-\d{2}$/.test(month)) { $('status').textContent = 'Enter the month as YYYY-MM.'; return; }
+  const a = $('a').value;
+  data[month] = value;
+  store('monthData', data);
+  fillSelects(a, month);
+  render();
+  $('status').textContent = `Saved ${name(month)}.`;
+  e.target.reset();
+};
+$('export').onclick = () => {
+  const csv = 'Month,Revenue\n' + months().map(m => `${m},${data[m]}`).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  link.download = 'monthly-revenue.csv';
+  link.click();
+};
+
+setTheme(load('theme', 'violet'));
+fillSelects(...months().slice(-2));
+render();
+</script>
+</body>
+</html>
