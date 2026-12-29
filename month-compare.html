@@ -1,214 +1,2069 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Month Compare</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0a0712;--panel:#120d21;--line:#94a3b82b;--ink:#f1f5f9;--muted:#94a3b8;--accent:#a855f7;--up:#2dd4bf;--down:#fb7185}
-[data-theme=amber]{--bg:#100b05;--panel:#1c140a;--accent:#f59e0b}
-[data-theme=lime]{--bg:#080d06;--panel:#10180c;--accent:#a3e635}
-[data-theme=arctic]{--bg:#050c12;--panel:#0a1621;--accent:#22d3ee}
-*{box-sizing:border-box;margin:0}
-body{min-height:100vh;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 55%),linear-gradient(#94a3b80b 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#94a3b80b 1px,transparent 1px) 0 0/36px 36px,var(--bg)}
-header,main{max-width:1180px;margin:auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-h1,h2,.num{font-family:'Space Grotesk',system-ui,sans-serif}
-h1{margin-right:auto;font-size:24px}
-h2{font-size:18px;margin-bottom:12px}
-main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
-.panel{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:inset 0 1px #ffffff12,0 18px 40px -24px #000}
-.wide{grid-column:1/-1}
-.muted{color:var(--muted);font-size:13px}
-button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-button{cursor:pointer}
-button:hover{border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.primary{background:var(--accent);color:var(--bg);font-weight:700}
-label{display:block;margin-bottom:12px;color:var(--muted);font-size:13px}
-label select,label input{display:block;width:100%;margin-top:4px}
-#themes{display:flex;gap:8px}
-#themes button{width:20px;height:20px;padding:0;border-radius:50%}
-#themes [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
-.verdict{--tone:var(--muted);border-top:3px solid var(--tone)}
-.up{--tone:var(--up)}.down{--tone:var(--down)}
-#badge{color:var(--tone);font-weight:700}
-#percent{font-size:clamp(48px,9vw,88px);line-height:1.1;color:var(--tone)}
-.scroll{overflow-x:auto}
-#chart svg{display:block;width:100%;min-width:620px;height:auto}
-#chart text{fill:var(--muted);font:12px 'JetBrains Mono',monospace}
-.bar{cursor:pointer;fill:#64748b66}
-.bar:hover{fill:#94a3b8aa}
-.bar.first{fill:#94a3b8}
-.bar.second{fill:var(--accent)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-td.up,td.down{color:var(--tone)}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vero — Futuristic Monthly Delta Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: 'rgb(var(--void-rgb) / <alpha-value>)',
+            panel: 'rgb(var(--panel-rgb) / <alpha-value>)',
+            subtle: 'rgb(var(--subtle-rgb) / <alpha-value>)',
+            hairline: 'rgba(148, 163, 184, 0.17)',
+            ink: '#F1F5F9',
+            muted: '#94A3B8',
+            baseline: '#64748B',
+            cyan: {
+              DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+              glow: 'rgba(var(--accent-rgb), 0.18)'
+            },
+            up: 'rgb(var(--up-rgb) / <alpha-value>)',
+            'up-bg': 'rgba(var(--up-rgb), 0.14)',
+            'up-border': 'rgba(var(--up-rgb), 0.36)',
+            down: 'rgb(var(--down-rgb) / <alpha-value>)',
+            'down-bg': 'rgba(var(--down-rgb), 0.14)',
+            'down-border': 'rgba(var(--down-rgb), 0.36)'
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      /* Default Theme: Ultraviolet */
+      --void-rgb: 10 7 18;
+      --panel-rgb: 18 13 33;
+      --subtle-rgb: 26 20 46;
+      --accent-rgb: 168 85 247;
+      --accent-hex: #A855F7;
+      --up-rgb: 45 212 191;
+      --up-hex: #2DD4BF;
+      --down-rgb: 251 113 133;
+      --down-hex: #FB7185;
+      --glow-1: rgba(168, 85, 247, 0.19);
+      --glow-2: rgba(45, 212, 191, 0.12);
+      --glow-3: rgba(236, 72, 153, 0.10);
+    }
+    html, body {
+      background-color: rgb(var(--void-rgb));
+      color: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease;
+    }
+    .cyber-bg {
+      background-color: rgb(var(--void-rgb));
+      background-image:
+        radial-gradient(ellipse 60% 45% at 15% -5%, var(--glow-1), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 88% 8%, var(--glow-2), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 50% 100%, var(--glow-3), transparent 65%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(var(--panel-rgb), 0.82) 0%, rgba(var(--void-rgb), 0.86) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.17);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 18px 40px -24px rgba(0, 0, 0, 0.8);
+    }
+    .glass-sub {
+      background: rgba(var(--panel-rgb), 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 24px -6px rgba(var(--accent-rgb), 0.55);
+    }
+    .glow-pulse {
+      transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+    }
+    .highlight-ring-active {
+      border-color: rgba(var(--accent-rgb), 0.72) !important;
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35), 0 0 32px -10px rgba(var(--accent-rgb), 0.55) !important;
+    }
+    .theme-dot {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .theme-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #F1F5F9;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(var(--accent-rgb), 0.5);
+    }
+    select option {
+      background-color: rgb(var(--panel-rgb));
+      color: #F1F5F9;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    .live-dot {
+      animation: livePulse 2s ease-in-out infinite;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent-hex);
+      outline-offset: 2px;
+    }
+    .drawer-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
 </head>
-<body>
-<header>
-  <h1>VERO(Month compare)</h1>
-  <div id="themes" role="group" aria-label="Colour theme"></div>
-  <button id="export">Export CSV</button>
-</header>
-<main>
-  <section class="panel verdict" aria-live="polite">
-    <span id="badge"></span>
-    <p id="percent" class="num"></p>
-    <p id="sentence"></p>
-  </section>
-  <section class="panel">
-    <h2>Compare two months</h2>
-    <label>First month <select id="a"></select></label>
-    <label>Second month <select id="b"></select></label>
-    <button id="swap">Swap months</button>
-  </section>
-  <section class="panel wide">
-    <h2>Monthly revenue</h2>
-    <p class="muted">Select a bar to make it the second month.</p>
-    <div class="scroll"><div id="chart"></div></div>
-  </section>
-  <section class="panel">
-    <h2>Add or update a month</h2>
-    <form id="form">
-      <label>Month <input type="month" id="month" required></label>
-      <label>Revenue (₹) <input type="number" id="value" min="0" step="1" required></label>
-      <button class="primary">Save month</button>
+<body class="min-h-screen cyber-bg text-ink selection:bg-cyan selection:text-void">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-hairline bg-void/75 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="glow-cyan flex h-9 w-9 items-center justify-center rounded-xl border border-cyan/40 bg-gradient-to-br from-cyan/30 to-up/20 text-cyan">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="12" width="4" height="8" rx="1" opacity="0.5"></rect>
+            <rect x="10" y="6" width="4" height="14" rx="1"></rect>
+            <path d="M18 14V6m0 0l-2.5 2.5M18 6l2.5 2.5"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xl font-bold tracking-tight text-white">VERO</span>
+            <span class="hidden items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan sm:inline-flex">
+              <span class="live-dot h-1.5 w-1.5 rounded-full bg-cyan"></span>
+              Delta OS · 2.0
+            </span>
+          </div>
+          <p class="hidden text-[11px] text-muted sm:block">Compare any two months and isolate every rise, dip, and driver</p>
+        </div>
+      </div>
+
+      <!-- Metric Switcher Tabs -->
+      <nav id="metricTabs" aria-label="Metrics" class="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-hairline bg-subtle/90 p-1 sm:order-2 sm:w-auto">
+        <!-- Populated dynamically -->
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="order-2 flex items-center gap-2 sm:order-3">
+        <div id="themeSwitcher" role="group" aria-label="Color Theme" class="hidden items-center gap-1.5 rounded-xl border border-hairline bg-subtle/90 px-2.5 py-2 md:flex" title="Switch color palette">
+          <button type="button" data-theme="ultraviolet" class="theme-dot h-3.5 w-3.5 rounded-full bg-[#A855F7]" aria-label="Ultraviolet theme" title="Ultraviolet"></button>
+          <button type="button" data-theme="amber" class="theme-dot h-3.5 w-3.5 rounded-full bg-[#F59E0B]" aria-label="Cyber Amber theme" title="Cyber Amber"></button>
+          <button type="button" data-theme="lime" class="theme-dot h-3.5 w-3.5 rounded-full bg-[#A3E635]" aria-label="Solar Lime theme" title="Solar Lime"></button>
+          <button type="button" data-theme="arctic" class="theme-dot h-3.5 w-3.5 rounded-full bg-[#22D3EE]" aria-label="Arctic Cyan theme" title="Arctic Cyan"></button>
+        </div>
+        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-subtle/80 px-3 py-2 text-xs font-medium text-ink transition hover:border-cyan/50 hover:text-cyan" title="Export current metric as CSV">
+          <i data-lucide="download" class="h-3.5 w-3.5 text-muted"></i>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+        <button id="addMonthBtn" type="button" class="glow-cyan inline-flex items-center gap-1.5 rounded-lg bg-cyan px-3.5 py-2 text-xs font-bold text-void transition hover:brightness-110 active:scale-[0.98]">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+          <span>Add Month</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+
+    <!-- ABOVE-THE-FOLD: Hero Comparison Strip -->
+    <section id="heroDeltaSection" class="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
+
+      <!-- Main Hero Verdict Card -->
+      <div id="verdictCard" class="glass-panel glow-pulse relative overflow-hidden rounded-2xl p-5 sm:p-6 lg:col-span-7">
+        <!-- Subtle top accent beam -->
+        <div id="verdictBeam" class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-up to-transparent opacity-80"></div>
+
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="statusBadge" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-tight">
+                <!-- Populated dynamically -->
+              </span>
+              <span id="polarityPill" class="rounded-full border border-hairline bg-subtle px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
+                <!-- e.g., Higher is better -->
+              </span>
+            </div>
+            <div class="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h1 id="heroPercent" class="font-display text-5xl font-bold leading-none tabular sm:text-6xl">--</h1>
+              <div class="flex flex-col">
+                <span id="heroAbsolute" class="font-mono text-lg font-semibold tabular sm:text-xl">--</span>
+                <span id="heroPeriodLabel" class="font-mono text-[11px] uppercase tracking-wider text-muted">--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month A / B Inline Quick Telemetry -->
+          <div class="glass-sub flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs">
+            <div class="text-right">
+              <div class="flex items-center justify-end gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <span class="h-2 w-2 rounded-full bg-baseline"></span>
+                <span id="miniLabelA">Month A</span>
+              </div>
+              <div id="miniValueA" class="font-mono text-sm font-semibold tabular text-ink">--</div>
+            </div>
+            <i data-lucide="arrow-right" class="h-3.5 w-3.5 text-cyan"></i>
+            <div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <span id="miniDotB" class="h-2 w-2 rounded-full bg-up"></span>
+                <span id="miniLabelB">Month B</span>
+              </div>
+              <div id="miniValueB" class="font-mono text-sm font-semibold tabular text-white">--</div>
+            </div>
+          </div>
+        </div>
+
+        <p id="verdictSentence" class="mt-4 text-sm leading-relaxed text-slate-300">
+          <!-- Plain English verdict -->
+        </p>
+
+        <!-- Dual Visual Ratio Bar -->
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <div class="mb-1.5 flex items-center justify-between text-[11px]">
+              <span class="font-medium text-muted">Baseline · <strong id="barLabelA" class="text-ink">--</strong></span>
+              <span id="barValA" class="font-mono font-medium tabular text-muted">--</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/5 ring-1 ring-white/10">
+              <div id="barFillA" class="h-full rounded-full bg-slate-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="mb-1.5 flex items-center justify-between text-[11px]">
+              <span class="font-medium text-muted">Compare · <strong id="barLabelB" class="text-white">--</strong></span>
+              <span id="barValB" class="font-mono font-semibold tabular text-white">--</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/5 ring-1 ring-white/10">
+              <div id="barFillB" class="h-full rounded-full bg-up transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month Pair Selector Control Panel -->
+      <div class="glass-panel flex flex-col justify-between rounded-2xl p-5 lg:col-span-5">
+        <div>
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan">Compare Two Months</h2>
+            <span class="text-[11px] text-muted">Click chart bars directly</span>
+          </div>
+
+          <div class="mt-3.5 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+            <div>
+              <label for="selectMonthA" class="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-baseline"></span>Baseline A</span>
+                <button id="slotTargetA" type="button" class="rounded px-1.5 py-0.5 font-mono text-[10px] font-medium transition hover:bg-white/10">Pick</button>
+              </label>
+              <select id="selectMonthA" class="w-full rounded-xl border border-hairline bg-subtle px-3 py-2.5 text-sm font-semibold text-ink transition hover:border-cyan/50">
+                <!-- Dynamic -->
+              </select>
+            </div>
+
+            <button id="swapMonthsBtn" type="button" title="Swap Baseline and Compare months (Shortcut: S)" aria-label="Swap Baseline and Compare months" class="mb-0.5 flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-subtle text-cyan transition hover:border-cyan/60 hover:bg-cyan/10 active:rotate-180">
+              <i data-lucide="arrow-left-right" class="h-4 w-4"></i>
+            </button>
+
+            <div>
+              <label for="selectMonthB" class="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-cyan"></span>Compare B</span>
+                <button id="slotTargetB" type="button" class="rounded px-1.5 py-0.5 font-mono text-[10px] font-medium transition hover:bg-white/10">Pick</button>
+              </label>
+              <select id="selectMonthB" class="w-full rounded-xl border border-hairline bg-subtle px-3 py-2.5 text-sm font-semibold text-ink transition hover:border-cyan/50">
+                <!-- Dynamic -->
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Comparison Presets -->
+        <div class="mt-4">
+          <div class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Quick Compare</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="latest-mom" class="preset-btn rounded-lg border border-hairline bg-subtle/80 px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-cyan/50 hover:bg-cyan/10 hover:text-cyan">Latest MoM</button>
+            <button type="button" data-preset="first-last" class="preset-btn rounded-lg border border-hairline bg-subtle/80 px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-cyan/50 hover:bg-cyan/10 hover:text-cyan">Start vs Latest</button>
+            <button type="button" data-preset="peak-low" class="preset-btn rounded-lg border border-hairline bg-subtle/80 px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-cyan/50 hover:bg-cyan/10 hover:text-cyan">Low vs Peak</button>
+            <button type="button" data-preset="h1-h2" class="preset-btn rounded-lg border border-hairline bg-subtle/80 px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-cyan/50 hover:bg-cyan/10 hover:text-cyan">Midyear Shift</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN CHART + CATEGORY DRIVERS -->
+    <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+
+      <!-- Monthly Chart Card -->
+      <div id="chartCard" class="glass-panel glow-pulse rounded-2xl p-5 sm:p-6 lg:col-span-8">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 id="chartTitle" class="font-display text-2xl font-semibold text-white">Monthly Revenue</h2>
+              <span id="chartCountBadge" class="rounded-full border border-hairline bg-subtle px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted">12 months</span>
+            </div>
+            <p class="mt-0.5 text-xs text-muted">
+              Click any bar to update <span id="nextPickHint" class="font-semibold text-cyan">Compare B</span> · Unselected months stay dimmed
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Chart Type Toggle -->
+            <div class="inline-flex rounded-lg border border-hairline bg-subtle p-0.5" role="group" aria-label="Chart Type">
+              <button id="chartBarBtn" type="button" class="inline-flex items-center gap-1 rounded-md bg-cyan/20 px-2.5 py-1 text-xs font-semibold text-cyan transition">
+                <i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i>
+                Bars
+              </button>
+              <button id="chartLineBtn" type="button" class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-muted transition hover:text-ink">
+                <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
+                Trend
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Delta Bridge Pill Bar -->
+        <div id="chartBridgeBar" class="glass-sub mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 font-medium text-muted">
+              <span class="h-2.5 w-2.5 rounded-sm bg-slate-500"></span>
+              <span id="legendA">Oct 2026</span>
+            </span>
+            <span class="text-white/15">|</span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-white">
+              <span id="legendSwatchB" class="h-2.5 w-2.5 rounded-sm bg-up"></span>
+              <span id="legendB">Dec 2026</span>
+            </span>
+            <span class="text-white/15">|</span>
+            <span class="inline-flex items-center gap-1.5 text-muted">
+              <span class="h-0.5 w-4 border-t border-dashed border-cyan/70"></span>
+              Avg: <strong id="chartAvgVal" class="font-mono text-ink">--</strong>
+            </span>
+          </div>
+          <div id="bridgeDeltaText" class="font-mono text-xs font-semibold tabular">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Chart.js Fixed-Height Responsive Container -->
+        <div class="relative h-[300px] w-full sm:h-[330px]">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+
+        <!-- Context Notes for Selected Pair -->
+        <div id="pairNotesGrid" class="mt-4 grid grid-cols-1 gap-2.5 border-t border-hairline pt-4 sm:grid-cols-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Category Variance Driver Panel -->
+      <div class="glass-panel flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-4">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-display text-2xl font-semibold text-white">What Drove It</h2>
+              <p id="driverSubtitle" class="mt-0.5 text-xs text-muted">Breakdown delta from A to B</p>
+            </div>
+            <span id="driverNetChip" class="rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tabular">--</span>
+          </div>
+
+          <div id="categoryDriversList" class="mt-5 space-y-3">
+            <!-- Dynamic driver bars -->
+          </div>
+        </div>
+
+        <!-- Quick KPI Summary Strip inside right column -->
+        <div class="mt-6 grid grid-cols-2 gap-2.5 border-t border-hairline pt-4">
+          <div class="glass-sub rounded-xl p-3">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Annual Total</div>
+            <div id="kpiTotal" class="mt-1 font-mono text-base font-semibold tabular text-white">--</div>
+          </div>
+          <div class="glass-sub rounded-xl p-3">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Peak Month</div>
+            <div id="kpiPeak" class="mt-1 truncate text-sm font-semibold text-white">--</div>
+            <div id="kpiPeakVal" class="font-mono text-[11px] tabular text-cyan">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNATURE TWO HIGHLIGHTS SHOWCASE (Interactive Design Craft Cards) -->
+    <section id="highlightsSection" class="mt-5">
+      <div class="mb-2.5 flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-cyan"></span>
+          <h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan">System Highlights</h2>
+        </div>
+        <span class="text-[11px] text-muted">Interactive design pillars built into Vero</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <!-- Highlight 01: Typography & Hierarchy -->
+        <div class="glass-panel glow-pulse group relative overflow-hidden rounded-2xl p-5 hover:border-cyan/45">
+          <div class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-cyan/10 blur-2xl transition group-hover:bg-cyan/20"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan/30 bg-cyan/10 text-cyan">
+                <i data-lucide="type" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan">Highlight 01</div>
+                <h3 class="font-display text-lg font-semibold text-white">Typography &amp; Surface Hierarchy</h3>
+              </div>
+            </div>
+            <button id="pulseTypographyBtn" type="button" class="shrink-0 rounded-lg border border-cyan/30 bg-cyan/10 px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan transition hover:bg-cyan hover:text-void">
+              Spotlight
+            </button>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-slate-300">
+            Pairs <strong class="text-white">Space Grotesk</strong> display deltas with <strong class="text-white">JetBrains Mono</strong> tabular numerals over frosted dark-glass depth layers—keeping shifting figures rock-steady and scannable at a glance.
+          </p>
+          <div class="mt-3.5 flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted">
+            <span class="rounded-md border border-hairline bg-subtle px-2 py-0.5 text-ink">Display: Space Grotesk</span>
+            <span class="rounded-md border border-hairline bg-subtle px-2 py-0.5 text-ink">Tabular: JetBrains Mono</span>
+            <span class="rounded-md border border-hairline bg-subtle px-2 py-0.5 text-cyan">Glass Depth</span>
+          </div>
+        </div>
+
+        <!-- Highlight 02: Semantic Polarity + Pre-Attentive Highlighting -->
+        <div class="glass-panel glow-pulse group relative overflow-hidden rounded-2xl p-5 hover:border-up/45">
+          <div class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-emerald-500/10 blur-2xl transition group-hover:bg-emerald-500/20"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-up-border bg-up-bg text-up">
+                <i data-lucide="radar" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-up">Highlight 02</div>
+                <h3 class="font-display text-lg font-semibold text-white">Semantic Polarity &amp; Pre-Attentive Focus</h3>
+              </div>
+            </div>
+            <button id="demoPolarityBtn" type="button" class="shrink-0 rounded-lg border border-up-border bg-up-bg px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-up transition hover:bg-up hover:text-void">
+              Test Flip
+            </button>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-slate-300">
+            Dims unselected months while illuminating <strong class="text-white">Compare B</strong> in glowing <strong class="text-up">Favorable</strong> or <strong class="text-down">Watch</strong> tones—and understands when <em>lower is better</em> (like Operating Cost).
+          </p>
+          <div class="mt-3.5 flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted">
+            <span class="rounded-md border border-up-border bg-up-bg px-2 py-0.5 text-up">Favorable ↑ / ↓</span>
+            <span class="rounded-md border border-down-border bg-down-bg px-2 py-0.5 text-down">Watch ↑ / ↓</span>
+            <span class="rounded-md border border-hairline bg-subtle px-2 py-0.5 text-ink">WCAG AA Contrast</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MONTHLY LEDGER TABLE (Search, Filter, Sort, Edit, Delete) -->
+    <section class="glass-panel mt-5 rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="font-display text-2xl font-semibold text-white">Monthly Ledger</h2>
+          <p class="text-xs text-muted">Inspect every month's value, month-over-month shift, and context note.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Search -->
+          <div class="relative flex-1 sm:w-56 sm:flex-initial">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"></i>
+            <input id="ledgerSearch" type="search" placeholder="Search month or note..." class="w-full rounded-xl border border-hairline bg-subtle py-2 pl-9 pr-3 text-xs text-ink placeholder:text-muted/70 transition hover:border-cyan/50" />
+          </div>
+
+          <!-- Filter Pills -->
+          <div id="ledgerFilters" class="inline-flex rounded-xl border border-hairline bg-subtle p-0.5 text-xs">
+            <button type="button" data-filter="all" class="filter-btn rounded-lg bg-cyan/20 px-2.5 py-1.5 font-semibold text-cyan transition">All</button>
+            <button type="button" data-filter="up" class="filter-btn rounded-lg px-2.5 py-1.5 font-medium text-muted transition hover:text-ink">Increased ↑</button>
+            <button type="button" data-filter="down" class="filter-btn rounded-lg px-2.5 py-1.5 font-medium text-muted transition hover:text-ink">Decreased ↓</button>
+            <button type="button" data-filter="selected" class="filter-btn rounded-lg px-2.5 py-1.5 font-medium text-muted transition hover:text-ink">A &amp; B</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-hairline font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <th class="pb-3 pr-3">
+                <button type="button" data-sort="date" class="sort-btn inline-flex items-center gap-1 hover:text-cyan">
+                  Month <span class="sort-icon opacity-60">↕</span>
+                </button>
+              </th>
+              <th class="pb-3 px-3 text-right">
+                <button type="button" data-sort="value" class="sort-btn inline-flex items-center gap-1 hover:text-cyan">
+                  Value <span class="sort-icon opacity-60">↕</span>
+                </button>
+              </th>
+              <th class="pb-3 px-3 text-right">
+                <button type="button" data-sort="mom" class="sort-btn inline-flex items-center gap-1 hover:text-cyan">
+                  vs Prev Month <span class="sort-icon opacity-60">↕</span>
+                </button>
+              </th>
+              <th class="pb-3 px-3">Top Driver</th>
+              <th class="pb-3 px-3">Note</th>
+              <th class="pb-3 pl-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody" class="divide-y divide-hairline">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="ledgerEmpty" class="hidden py-10 text-center">
+        <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-subtle text-muted">
+          <i data-lucide="search-x" class="h-5 w-5"></i>
+        </div>
+        <h3 class="mt-3 text-sm font-semibold text-white">No matching months found</h3>
+        <p class="mt-1 text-xs text-muted">Try clearing your search query or switching the direction filter.</p>
+        <button id="clearFiltersBtn" type="button" class="mt-3 rounded-lg border border-hairline bg-subtle px-3 py-1.5 text-xs font-semibold text-cyan transition hover:border-cyan/50">
+          Clear filters
+        </button>
+      </div>
+    </section>
+
+    <!-- Discreet Footer with Reset Demo Data -->
+    <footer class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4 text-xs text-muted">
+      <div class="flex items-center gap-2">
+        <span class="font-display text-sm font-bold tracking-tight text-white">VERO</span>
+        <span class="text-white/20">·</span>
+        <span>All edits save automatically in your browser.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="hidden sm:inline">Shortcut: <kbd class="rounded border border-hairline bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-cyan">S</kbd> to swap A/B</span>
+        <button id="resetDemoBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-muted transition hover:bg-subtle hover:text-down">
+          <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+          Reset Demo Data
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Slide-Over Drawer for Add / Edit Month -->
+  <div id="drawerBackdrop" class="drawer-backdrop pointer-events-none fixed inset-0 z-40 bg-black/60 opacity-0 backdrop-blur-sm"></div>
+  <aside id="monthDrawer" aria-hidden="true" class="drawer-panel fixed right-0 top-0 z-50 flex h-full w-full max-w-md translate-x-full flex-col border-l border-hairline bg-panel shadow-2xl">
+    <div class="flex items-center justify-between border-b border-hairline bg-panel px-5 py-4">
+      <div>
+        <h3 id="drawerTitle" class="font-display text-2xl font-semibold text-white">Edit Month</h3>
+        <p id="drawerSubtitle" class="text-xs text-muted">Update category amounts and recalculate instantly.</p>
+      </div>
+      <button id="closeDrawerBtn" type="button" aria-label="Close drawer" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-subtle hover:text-white">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </div>
+
+    <form id="monthForm" class="flex flex-1 flex-col overflow-y-auto px-5 py-5" novalidate>
+      <input type="hidden" id="formMode" value="edit" />
+      <input type="hidden" id="formOriginalKey" value="" />
+
+      <div class="space-y-4">
+        <div>
+          <label for="formMonthInput" class="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">Month (YYYY-MM)</label>
+          <input id="formMonthInput" type="month" required class="w-full rounded-xl border border-hairline bg-subtle px-3.5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan/50" />
+          <p id="formMonthError" class="mt-1 hidden text-xs font-medium text-down"></p>
+        </div>
+
+        <!-- Category Inputs -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">Category Breakdown</span>
+            <span class="font-mono text-xs font-semibold text-cyan">Total: <span id="formComputedTotal">$0</span></span>
+          </div>
+          <div id="formCategoriesWrap" class="space-y-2.5 rounded-xl border border-hairline bg-panel p-3.5">
+            <!-- Populated dynamically -->
+          </div>
+          <p id="formCatError" class="mt-1 hidden text-xs font-medium text-down"></p>
+        </div>
+
+        <!-- Contextual Note -->
+        <div>
+          <label for="formNoteInput" class="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">Context Note (Optional)</label>
+          <textarea id="formNoteInput" rows="3" maxlength="140" placeholder="e.g., Closed two annual enterprise plans..." class="w-full rounded-xl border border-hairline bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition hover:border-cyan/50"></textarea>
+          <div class="mt-1 text-right font-mono text-[10px] text-muted"><span id="noteCharCount">0</span>/140</div>
+        </div>
+      </div>
+
+      <div class="mt-auto flex items-center justify-between gap-2 border-t border-hairline pt-4">
+        <button id="deleteMonthFromDrawerBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-down transition hover:bg-down-bg">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+          Delete
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelDrawerBtn" type="button" class="rounded-lg border border-hairline bg-subtle px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-white/30">
+            Cancel
+          </button>
+          <button type="submit" class="glow-cyan rounded-lg bg-cyan px-4 py-2 text-xs font-bold text-void transition hover:brightness-110 active:scale-[0.98]">
+            Save Month
+          </button>
+        </div>
+      </div>
     </form>
-    <p id="status" class="muted" role="status"></p>
-  </section>
-  <section class="panel">
-    <h2>All months</h2>
-    <div class="scroll"><table><thead><tr><th>Month</th><th>Revenue</th><th>Change from previous</th></tr></thead><tbody id="rows"></tbody></table></div>
-  </section>
-</main>
-<script>
-// Sample data: replace with your own or load it from an API.
-const sample = {
-  '2026-01': 420000, '2026-02': 388000, '2026-03': 465000, '2026-04': 512000,
-  '2026-05': 498000, '2026-06': 545000, '2026-07': 530000, '2026-08': 602000,
-  '2026-09': 575000, '2026-10': 648000, '2026-11': 710000, '2026-12': 684000
-};
-const $ = id => document.getElementById(id);
+  </aside>
 
-function load(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
-}
-function store(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-}
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="animate-in glass-panel w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-down-border bg-down-bg text-down">
+          <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm action</h3>
+          <p id="confirmMessage" class="mt-1 text-xs leading-relaxed text-muted">Are you sure?</p>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="rounded-lg border border-hairline bg-subtle px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-white/30">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="rounded-lg bg-down px-3.5 py-2 text-xs font-bold text-void transition hover:brightness-110">Confirm</button>
+      </div>
+    </div>
+  </div>
 
-const data = load('monthData', { ...sample });
-const months = () => Object.keys(data).sort();
-const money = n => '₹' + n.toLocaleString('en-IN');
-const name = key => new Date(key + '-01T00:00').toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+  <!-- Toast Stack -->
+  <div id="toastStack" class="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"></div>
 
-// Change from one value to another. Percent is undefined when starting from zero.
-function compare(from, to) {
-  const diff = to - from;
-  const percent = from === 0 ? null : diff / from * 100;
-  const dir = diff > 0 ? 'up' : diff < 0 ? 'down' : 'same';
-  const label = { up: '▲ Increase', down: '▼ Decrease', same: '● No change' }[dir];
-  const text = percent === null ? (diff ? 'New' : '0%') : (diff > 0 ? '+' : '') + percent.toFixed(1) + '%';
-  return { diff, dir, label, text };
-}
+  <script>
+    (function () {
+      'use strict';
 
-function fillSelects(first, second) {
-  for (const [id, chosen] of [['a', first], ['b', second]]) {
-    $(id).innerHTML = months().map(m => `<option value="${m}">${name(m)}</option>`).join('');
-    $(id).value = chosen;
-  }
-}
+      const STORAGE_KEY = 'vero_monthly_delta_v3_themes';
 
-function drawChart(a, b) {
-  const keys = months();
-  const width = Math.max(900, keys.length * 60), height = 320, base = 285;
-  const max = Math.max(...keys.map(k => data[k]), 1);
-  const step = (width - 20) / keys.length;
-  const bars = keys.map((k, i) => {
-    const h = data[k] / max * 240, x = 10 + i * step, mid = x + step / 2;
-    const cls = k === b ? 'second' : k === a ? 'first' : '';
-    const [month, year] = name(k).split(' ');
-    return `<rect class="bar ${cls}" data-month="${k}" x="${x + 8}" y="${base - h}" width="${step - 16}" height="${h}" rx="6" tabindex="0" role="button" aria-label="${name(k)}, ${money(data[k])}"><title>${name(k)}: ${money(data[k])}</title></rect>
-      <text x="${mid}" y="${base - h - 8}" text-anchor="middle">${Math.round(data[k] / 1000)}k</text>
-      <text x="${mid}" y="${base + 20}" text-anchor="middle">${month} ${year.slice(-2)}</text>`;
-  }).join('');
-  $('chart').innerHTML = `<svg viewBox="0 0 ${width} ${height}" style="min-width:${keys.length * 52}px">${bars}</svg>`;
-}
+      const THEMES = {
+        ultraviolet: {
+          name: 'Ultraviolet',
+          voidRgb: '10 7 18',
+          panelRgb: '18 13 33',
+          subtleRgb: '26 20 46',
+          accentRgb: '168 85 247',
+          accentHex: '#A855F7',
+          upRgb: '45 212 191',
+          upHex: '#2DD4BF',
+          upFill: 'rgba(45, 212, 191, 0.90)',
+          upGlow: 'rgba(45, 212, 191, 0.50)',
+          downRgb: '251 113 133',
+          downHex: '#FB7185',
+          downFill: 'rgba(251, 113, 133, 0.90)',
+          downGlow: 'rgba(251, 113, 133, 0.45)',
+          glow1: 'rgba(168, 85, 247, 0.20)',
+          glow2: 'rgba(45, 212, 191, 0.12)',
+          glow3: 'rgba(236, 72, 153, 0.10)',
+          swatch: '#A855F7'
+        },
+        amber: {
+          name: 'Cyber Amber',
+          voidRgb: '14 9 6',
+          panelRgb: '25 17 11',
+          subtleRgb: '36 25 16',
+          accentRgb: '245 158 11',
+          accentHex: '#F59E0B',
+          upRgb: '52 211 153',
+          upHex: '#34D399',
+          upFill: 'rgba(52, 211, 153, 0.90)',
+          upGlow: 'rgba(52, 211, 153, 0.48)',
+          downRgb: '244 63 94',
+          downHex: '#F43F5E',
+          downFill: 'rgba(244, 63, 94, 0.90)',
+          downGlow: 'rgba(244, 63, 94, 0.45)',
+          glow1: 'rgba(245, 158, 11, 0.18)',
+          glow2: 'rgba(52, 211, 153, 0.10)',
+          glow3: 'rgba(249, 115, 22, 0.09)',
+          swatch: '#F59E0B'
+        },
+        lime: {
+          name: 'Solar Lime',
+          voidRgb: '7 11 8',
+          panelRgb: '13 21 15',
+          subtleRgb: '20 32 23',
+          accentRgb: '163 230 53',
+          accentHex: '#A3E635',
+          upRgb: '163 230 53',
+          upHex: '#A3E635',
+          upFill: 'rgba(163, 230, 53, 0.88)',
+          upGlow: 'rgba(163, 230, 53, 0.48)',
+          downRgb: '251 113 133',
+          downHex: '#FB7185',
+          downFill: 'rgba(251, 113, 133, 0.90)',
+          downGlow: 'rgba(251, 113, 133, 0.45)',
+          glow1: 'rgba(163, 230, 53, 0.16)',
+          glow2: 'rgba(16, 185, 129, 0.11)',
+          glow3: 'rgba(56, 189, 248, 0.08)',
+          swatch: '#A3E635'
+        },
+        arctic: {
+          name: 'Arctic Cyan',
+          voidRgb: '6 10 19',
+          panelRgb: '13 20 36',
+          subtleRgb: '19 28 49',
+          accentRgb: '34 211 238',
+          accentHex: '#22D3EE',
+          upRgb: '52 211 153',
+          upHex: '#34D399',
+          upFill: 'rgba(16, 185, 129, 0.90)',
+          upGlow: 'rgba(16, 185, 129, 0.50)',
+          downRgb: '251 113 133',
+          downHex: '#FB7185',
+          downFill: 'rgba(244, 63, 94, 0.90)',
+          downGlow: 'rgba(244, 63, 94, 0.45)',
+          glow1: 'rgba(34, 211, 238, 0.15)',
+          glow2: 'rgba(16, 185, 129, 0.11)',
+          glow3: 'rgba(99, 102, 241, 0.09)',
+          swatch: '#22D3EE'
+        }
+      };
 
-function render() {
-  const a = $('a').value, b = $('b').value;
-  const r = compare(data[a], data[b]);
-  document.querySelector('.verdict').className = 'panel verdict ' + r.dir;
-  $('badge').textContent = r.label;
-  $('percent').textContent = r.text;
-  $('sentence').textContent = a === b
-    ? 'You picked the same month twice. Choose a different one to compare.'
-    : `${name(b)} (${money(data[b])}) compared with ${name(a)} (${money(data[a])}): ` +
-      (r.diff ? `${r.diff > 0 ? 'up' : 'down'} by ${money(Math.abs(r.diff))}.` : 'no difference.');
-  drawChart(a, b);
-  $('rows').innerHTML = months().map((m, i, all) => {
-    const c = i ? compare(data[all[i - 1]], data[m]) : null;
-    return `<tr><td>${name(m)}</td><td>${money(data[m])}</td><td class="${c ? c.dir : ''}">${c ? c.label.slice(0, 1) + ' ' + c.text : '—'}</td></tr>`;
-  }).join('');
-}
+      function getActiveTheme() {
+        return THEMES[appState.theme] || THEMES.ultraviolet;
+      }
 
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  [...$('themes').children].forEach(btn => btn.setAttribute('aria-pressed', btn.title === theme));
-  store('theme', theme);
-}
+      function applyTheme(themeId) {
+        const t = THEMES[themeId] || THEMES.ultraviolet;
+        appState.theme = THEMES[themeId] ? themeId : 'ultraviolet';
+        const r = document.documentElement.style;
+        r.setProperty('--void-rgb', t.voidRgb);
+        r.setProperty('--panel-rgb', t.panelRgb);
+        r.setProperty('--subtle-rgb', t.subtleRgb);
+        r.setProperty('--accent-rgb', t.accentRgb);
+        r.setProperty('--accent-hex', t.accentHex);
+        r.setProperty('--up-rgb', t.upRgb);
+        r.setProperty('--up-hex', t.upHex);
+        r.setProperty('--down-rgb', t.downRgb);
+        r.setProperty('--down-hex', t.downHex);
+        r.setProperty('--glow-1', t.glow1);
+        r.setProperty('--glow-2', t.glow2);
+        r.setProperty('--glow-3', t.glow3);
+        document.querySelectorAll('.theme-dot').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === appState.theme);
+        });
+      }
 
-for (const [theme, colour] of [['violet', '#a855f7'], ['amber', '#f59e0b'], ['lime', '#a3e635'], ['arctic', '#22d3ee']]) {
-  const btn = document.createElement('button');
-  btn.title = theme;
-  btn.ariaLabel = theme + ' theme';
-  btn.style.background = colour;
-  btn.onclick = () => setTheme(theme);
-  $('themes').append(btn);
-}
+      const DEFAULT_DATA = {
+        theme: 'ultraviolet',
+        activeMetric: 'revenue',
+        chartType: 'bar',
+        nextPickSlot: 'B',
+        metrics: {
+          revenue: {
+            id: 'revenue',
+            label: 'Revenue',
+            unit: 'currency',
+            higherIsBetter: true,
+            categories: ['Subscriptions', 'Enterprise', 'Studio Retainers', 'Add-ons'],
+            selectedA: '2026-10',
+            selectedB: '2026-12',
+            entries: [
+              { key: '2026-01', values: [42500, 18000, 14000, 4200], note: 'Post-holiday renewals held steady.' },
+              { key: '2026-02', values: [43800, 15000, 14500, 3900], note: 'Shorter billing cycle; one delayed close.' },
+              { key: '2026-03', values: [46200, 24000, 15000, 5100], note: 'Q1 push closed two mid-market accounts.' },
+              { key: '2026-04', values: [47900, 21000, 16200, 4800], note: 'Added new design systems retainer.' },
+              { key: '2026-05', values: [50100, 26500, 15500, 5600], note: 'Spring conference generated steady inbound.' },
+              { key: '2026-06', values: [51800, 29000, 14800, 6100], note: 'Highest H1 month after pricing refresh.' },
+              { key: '2026-07', values: [50900, 22000, 13200, 5400], note: 'Seasonal summer slowdown across agencies.' },
+              { key: '2026-08', values: [52400, 19500, 14000, 5900], note: 'Recovered subscriptions; enterprise flat.' },
+              { key: '2026-09', values: [56100, 31000, 17500, 6800], note: 'Fall launch drove 14% upgrade surge.' },
+              { key: '2026-10', values: [58400, 28500, 18200, 7200], note: 'Strong retention; one churned pilot.' },
+              { key: '2026-11', values: [61200, 35000, 19000, 8100], note: 'Annual billing promo lifted expansion.' },
+              { key: '2026-12', values: [64800, 41000, 20500, 9400], note: 'Year-end budget lock-ins boosted Enterprise.' }
+            ]
+          },
+          users: {
+            id: 'users',
+            label: 'Active Users',
+            unit: 'number',
+            higherIsBetter: true,
+            categories: ['Organic Search', 'Product Referral', 'Paid Social', 'Partner Links'],
+            selectedA: '2026-07',
+            selectedB: '2026-12',
+            entries: [
+              { key: '2026-01', values: [3120, 1240, 860, 420], note: 'Steady New Year onboarding cohort.' },
+              { key: '2026-02', values: [3280, 1310, 790, 450], note: 'Paused low-performing ad sets.' },
+              { key: '2026-03', values: [3590, 1480, 920, 510], note: 'Featured in Product Hunt weekly digest.' },
+              { key: '2026-04', values: [3740, 1560, 880, 540], note: 'Organic guides started ranking page 1.' },
+              { key: '2026-05', values: [4020, 1690, 940, 580], note: 'Referral loop doubled invite clicks.' },
+              { key: '2026-06', values: [4210, 1820, 1020, 620], note: 'Mid-year webinar brought 600 signups.' },
+              { key: '2026-07', values: [3980, 1710, 810, 560], note: 'Summer dip across Europe and North America.' },
+              { key: '2026-08', values: [4190, 1790, 890, 590], note: 'Back-to-work uptick in team workspaces.' },
+              { key: '2026-09', values: [4650, 2080, 1140, 710], note: 'Mobile app refresh boosted daily opens.' },
+              { key: '2026-10', values: [4890, 2240, 1090, 760], note: 'Partner newsletter drove qualified teams.' },
+              { key: '2026-11', values: [5180, 2410, 1220, 820], note: 'Templates gallery lifted organic signups.' },
+              { key: '2026-12', values: [5490, 2650, 1180, 890], note: 'Best active user total of 2026.' }
+            ]
+          },
+          costs: {
+            id: 'costs',
+            label: 'Operating Cost',
+            unit: 'currency',
+            higherIsBetter: false,
+            categories: ['Cloud & Infra', 'Payroll & Ops', 'Marketing', 'Tools & Legal'],
+            selectedA: '2026-09',
+            selectedB: '2026-12',
+            entries: [
+              { key: '2026-01', values: [9200, 38500, 11400, 4800], note: 'Annual compliance audit renewal.' },
+              { key: '2026-02', values: [8900, 38500, 9800, 3200], note: 'Trimmed redundant staging clusters.' },
+              { key: '2026-03', values: [9600, 39200, 13200, 3400], note: 'Q1 launch campaign spend.' },
+              { key: '2026-04', values: [9400, 40500, 10900, 3600], note: 'Added senior backend contractor.' },
+              { key: '2026-05', values: [9800, 41000, 12400, 3500], note: 'Conference booth & travel costs.' },
+              { key: '2026-06', values: [10200, 41200, 11800, 3700], note: 'Higher compute usage during launch.' },
+              { key: '2026-07', values: [9700, 41200, 8900, 3300], note: 'Scaled back summer paid ads.' },
+              { key: '2026-08', values: [9500, 41800, 9600, 3400], note: 'Migrated image CDN to lower tier.' },
+              { key: '2026-09', values: [11200, 42500, 14800, 4100], note: 'Peak marketing push for fall release.' },
+              { key: '2026-10', values: [10100, 42500, 11200, 3500], note: 'Right-sized database instances.' },
+              { key: '2026-11', values: [9400, 42800, 10400, 3300], note: 'Reserved instance discount kicked in.' },
+              { key: '2026-12', values: [8800, 42800, 8600, 3100], note: 'Lowest cost ratio since February.' }
+            ]
+          }
+        }
+      };
 
-$('a').onchange = $('b').onchange = render;
-$('swap').onclick = () => {
-  [$('a').value, $('b').value] = [$('b').value, $('a').value];
-  render();
-};
-function pick(event) {
-  const month = event.target.dataset.month;
-  if (!month) return;
-  $('b').value = month;
-  render();
-}
-$('chart').onclick = pick;
-$('chart').onkeydown = e => {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); }
-};
-$('form').onsubmit = e => {
-  e.preventDefault();
-  const month = $('month').value, value = Number($('value').value);
-  if (!/^\d{4}-\d{2}$/.test(month)) { $('status').textContent = 'Enter the month as YYYY-MM.'; return; }
-  const a = $('a').value;
-  data[month] = value;
-  store('monthData', data);
-  fillSelects(a, month);
-  render();
-  $('status').textContent = `Saved ${name(month)}.`;
-  e.target.reset();
-};
-$('export').onclick = () => {
-  const csv = 'Month,Revenue\n' + months().map(m => `${m},${data[m]}`).join('\n');
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  link.download = 'monthly-revenue.csv';
-  link.click();
-};
+      const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTH_NAMES_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-setTheme(load('theme', 'violet'));
-fillSelects(...months().slice(-2));
-render();
-</script>
+      const uiState = {
+        search: '',
+        filter: 'all',
+        sortBy: 'date',
+        sortDir: 'asc'
+      };
+
+      let appState = loadState();
+      let chartInstance = null;
+      let pendingConfirmCallback = null;
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.metrics && parsed.metrics.revenue) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Ignore blocked storage
+        }
+        return deepClone(DEFAULT_DATA);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          // Ignore blocked storage
+        }
+      }
+
+      function getCurrentMetric() {
+        return appState.metrics[appState.activeMetric] || appState.metrics.revenue;
+      }
+
+      function sortEntries(entries) {
+        return [...entries].sort((a, b) => a.key.localeCompare(b.key));
+      }
+
+      function getTotal(entry) {
+        if (!entry || !Array.isArray(entry.values)) return 0;
+        return entry.values.reduce((sum, v) => sum + (Number(v) || 0), 0);
+      }
+
+      function formatMonth(key, style = 'short') {
+        if (!key || !key.includes('-')) return key || '--';
+        const [y, m] = key.split('-').map(Number);
+        if (!y || !m || m < 1 || m > 12) return key;
+        if (style === 'full') return `${MONTH_NAMES_FULL[m - 1]} ${y}`;
+        if (style === 'compact') return `${MONTH_NAMES_SHORT[m - 1]} '${String(y).slice(2)}`;
+        return `${MONTH_NAMES_SHORT[m - 1]} ${y}`;
+      }
+
+      function formatValue(val, unit, withSign = false) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '-' : (withSign && num > 0 ? '+' : '');
+        if (unit === 'currency') {
+          return `${sign}$${abs.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        }
+        return `${sign}${abs.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+      }
+
+      function formatCompact(val, unit) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '-' : '';
+        const prefix = unit === 'currency' ? '$' : '';
+        if (abs >= 1000000) return `${sign}${prefix}${(abs / 1000000).toFixed(1)}M`;
+        if (abs >= 1000) return `${sign}${prefix}${(abs / 1000).toFixed(abs % 1000 === 0 ? 0 : 1)}k`;
+        return `${sign}${prefix}${abs}`;
+      }
+
+      function formatPercent(pct, withSign = true) {
+        if (!isFinite(pct)) return 'New';
+        const sign = pct < 0 ? '' : (withSign && pct > 0 ? '+' : '');
+        return `${sign}${pct.toFixed(1)}%`;
+      }
+
+      function ensureValidSelection(metric) {
+        const sorted = sortEntries(metric.entries);
+        if (sorted.length === 0) {
+          metric.selectedA = '';
+          metric.selectedB = '';
+          return;
+        }
+        const keys = sorted.map(e => e.key);
+        if (!keys.includes(metric.selectedA)) {
+          metric.selectedA = sorted.length >= 2 ? sorted[sorted.length - 2].key : sorted[0].key;
+        }
+        if (!keys.includes(metric.selectedB)) {
+          metric.selectedB = sorted[sorted.length - 1].key;
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        const styles = {
+          info: 'bg-panel/95 text-cyan border-cyan/40',
+          success: 'bg-[#07241D]/95 text-up border-up-border',
+          warn: 'bg-[#291019]/95 text-down border-down-border'
+        };
+        el.className = `toast-enter pointer-events-auto flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-2xl backdrop-blur-md ${styles[type] || styles.info}`;
+        const iconName = type === 'success' ? 'check-circle-2' : type === 'warn' ? 'alert-circle' : 'sparkles';
+        el.innerHTML = `<i data-lucide="${iconName}" class="h-3.5 w-3.5 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        stack.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getDeltaTone(diff, higherIsBetter) {
+        if (diff === 0) {
+          return {
+            direction: 'flat',
+            favorable: true,
+            text: 'text-muted',
+            bg: 'bg-subtle',
+            border: 'border-hairline',
+            hex: '#94A3B8',
+            fillHex: 'rgba(148, 163, 184, 0.7)',
+            glow: 'rgba(148, 163, 184, 0.25)',
+            label: 'No Change',
+            icon: 'minus'
+          };
+        }
+        const isUp = diff > 0;
+        const favorable = higherIsBetter ? isUp : !isUp;
+        const t = getActiveTheme();
+        if (favorable) {
+          return {
+            direction: isUp ? 'up' : 'down',
+            favorable: true,
+            text: 'text-up',
+            bg: 'bg-up-bg',
+            border: 'border-up-border',
+            hex: t.upHex,
+            fillHex: t.upFill,
+            glow: t.upGlow,
+            label: isUp ? 'Increase' : 'Decrease',
+            icon: isUp ? 'arrow-up-right' : 'arrow-down-right'
+          };
+        }
+        return {
+          direction: isUp ? 'up' : 'down',
+          favorable: false,
+          text: 'text-down',
+          bg: 'bg-down-bg',
+          border: 'border-down-border',
+          hex: t.downHex,
+          fillHex: t.downFill,
+          glow: t.downGlow,
+          label: isUp ? 'Increase' : 'Decrease',
+          icon: isUp ? 'arrow-up-right' : 'arrow-down-right'
+        };
+      }
+
+      // Render Metric Switcher
+      function renderMetricTabs() {
+        const nav = document.getElementById('metricTabs');
+        const list = Object.values(appState.metrics);
+        nav.innerHTML = list.map(m => {
+          const active = m.id === appState.activeMetric;
+          return `<button type="button" data-metric="${m.id}" class="metric-tab whitespace-nowrap rounded-lg px-3 py-1.5 text-xs transition ${
+            active
+              ? 'bg-cyan/20 font-semibold text-cyan shadow-sm ring-1 ring-cyan/35'
+              : 'font-medium text-muted hover:text-ink'
+          }">${escapeHtml(m.label)}</button>`;
+        }).join('');
+        nav.querySelectorAll('.metric-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.activeMetric = btn.dataset.metric;
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      // Render Selectors & Active Slot Hint
+      function renderSelectors(metric, sorted) {
+        const selA = document.getElementById('selectMonthA');
+        const selB = document.getElementById('selectMonthB');
+        const optionsHtml = sorted.map(e => {
+          const val = formatCompact(getTotal(e), metric.unit);
+          return `<option value="${e.key}">${formatMonth(e.key)} (${val})</option>`;
+        }).join('');
+
+        selA.innerHTML = optionsHtml;
+        selB.innerHTML = optionsHtml;
+        selA.value = metric.selectedA;
+        selB.value = metric.selectedB;
+
+        const btnA = document.getElementById('slotTargetA');
+        const btnB = document.getElementById('slotTargetB');
+        const isPickingA = appState.nextPickSlot === 'A';
+        btnA.className = `rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition ${isPickingA ? 'bg-cyan text-void' : 'text-muted hover:bg-white/10 hover:text-ink'}`;
+        btnB.className = `rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition ${!isPickingA ? 'bg-cyan text-void' : 'text-muted hover:bg-white/10 hover:text-ink'}`;
+        btnA.textContent = isPickingA ? 'Next click' : 'Pick';
+        btnB.textContent = !isPickingA ? 'Next click' : 'Pick';
+
+        document.getElementById('nextPickHint').textContent = isPickingA ? 'Baseline A' : 'Compare B';
+      }
+
+      // Render Hero Verdict Card
+      function renderHero(metric, entryA, entryB) {
+        const valA = getTotal(entryA);
+        const valB = getTotal(entryB);
+        const diff = valB - valA;
+        const pct = valA === 0 ? (valB === 0 ? 0 : Infinity) : (diff / valA) * 100;
+        const tone = getDeltaTone(diff, metric.higherIsBetter);
+
+        const beam = document.getElementById('verdictBeam');
+        beam.style.background = `linear-gradient(90deg, transparent 0%, ${tone.hex} 50%, transparent 100%)`;
+
+        const badge = document.getElementById('statusBadge');
+        badge.className = `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-tight ${tone.bg} ${tone.text} ${tone.border}`;
+        const qual = diff === 0 ? '' : (tone.favorable ? ' · Favorable' : ' · Watch');
+        badge.innerHTML = `<i data-lucide="${tone.icon}" class="h-3.5 w-3.5"></i><span>${tone.label}${qual}</span>`;
+
+        document.getElementById('polarityPill').textContent = metric.higherIsBetter ? 'Higher is better' : 'Lower is better';
+
+        const heroPct = document.getElementById('heroPercent');
+        heroPct.textContent = formatPercent(pct);
+        heroPct.className = `font-display text-5xl font-bold leading-none tabular sm:text-6xl ${tone.text}`;
+        heroPct.style.textShadow = `0 0 28px ${tone.glow}`;
+
+        const heroAbs = document.getElementById('heroAbsolute');
+        heroAbs.textContent = formatValue(diff, metric.unit, true);
+        heroAbs.className = `font-mono text-lg font-semibold tabular sm:text-xl ${tone.text}`;
+
+        const labelA = entryA ? formatMonth(entryA.key) : '--';
+        const labelB = entryB ? formatMonth(entryB.key) : '--';
+        document.getElementById('heroPeriodLabel').textContent = `${labelA} → ${labelB}`;
+
+        document.getElementById('miniLabelA').textContent = labelA;
+        document.getElementById('miniValueA').textContent = formatValue(valA, metric.unit);
+        document.getElementById('miniLabelB').textContent = labelB;
+        document.getElementById('miniValueB').textContent = formatValue(valB, metric.unit);
+        document.getElementById('miniDotB').style.backgroundColor = tone.hex;
+
+        // Top driver insight
+        let topDriverText = '';
+        if (entryA && entryB) {
+          let maxDelta = 0;
+          let maxIdx = -1;
+          metric.categories.forEach((cat, idx) => {
+            const d = (Number(entryB.values[idx]) || 0) - (Number(entryA.values[idx]) || 0);
+            if (Math.abs(d) > Math.abs(maxDelta)) {
+              maxDelta = d;
+              maxIdx = idx;
+            }
+          });
+          if (maxIdx >= 0 && maxDelta !== 0) {
+            const verb = maxDelta > 0 ? 'led by' : 'pulled down by';
+            topDriverText = ` Primarily ${verb} <strong class="text-white">${escapeHtml(metric.categories[maxIdx])}</strong> (${formatValue(maxDelta, metric.unit, true)}).`;
+          }
+        }
+
+        const sentenceEl = document.getElementById('verdictSentence');
+        if (!entryA || !entryB) {
+          sentenceEl.textContent = 'Add at least one month to view a live comparison.';
+        } else if (diff === 0) {
+          sentenceEl.innerHTML = `<strong class="text-white">${formatMonth(entryB.key, 'full')}</strong> matched <strong class="text-white">${formatMonth(entryA.key, 'full')}</strong> exactly at ${formatValue(valB, metric.unit)}.`;
+        } else {
+          const dirWord = diff > 0 ? 'increased' : 'decreased';
+          sentenceEl.innerHTML = `<strong class="text-white">${formatMonth(entryB.key, 'full')}</strong> ${dirWord} by <strong class="${tone.text}">${formatValue(Math.abs(diff), metric.unit)}</strong> (${formatPercent(pct)}) compared with <strong class="text-white">${formatMonth(entryA.key, 'full')}</strong>.${topDriverText}`;
+        }
+
+        // Visual comparison bars
+        const maxVal = Math.max(valA, valB, 1);
+        document.getElementById('barLabelA').textContent = labelA;
+        document.getElementById('barValA').textContent = formatValue(valA, metric.unit);
+        document.getElementById('barFillA').style.width = `${Math.max(4, (valA / maxVal) * 100)}%`;
+
+        document.getElementById('barLabelB').textContent = labelB;
+        document.getElementById('barValB').textContent = formatValue(valB, metric.unit);
+        const fillB = document.getElementById('barFillB');
+        fillB.style.width = `${Math.max(4, (valB / maxVal) * 100)}%`;
+        fillB.style.backgroundColor = tone.hex;
+        fillB.style.boxShadow = `0 0 14px ${tone.glow}`;
+
+        // Chart Legend Bridge
+        document.getElementById('legendA').textContent = labelA;
+        document.getElementById('legendB').textContent = labelB;
+        document.getElementById('legendSwatchB').style.backgroundColor = tone.hex;
+        document.getElementById('legendSwatchB').style.boxShadow = `0 0 8px ${tone.glow}`;
+        const bridgeDelta = document.getElementById('bridgeDeltaText');
+        bridgeDelta.className = `font-mono text-xs font-semibold tabular ${tone.text}`;
+        bridgeDelta.textContent = `${diff > 0 ? '↑' : diff < 0 ? '↓' : '→'} ${formatValue(diff, metric.unit, true)} (${formatPercent(pct)})`;
+
+        lucide.createIcons({ nodes: [badge] });
+      }
+
+      // Render Category Drivers Breakdown
+      function renderDrivers(metric, sorted, entryA, entryB) {
+        const list = document.getElementById('categoryDriversList');
+        const netChip = document.getElementById('driverNetChip');
+        const subtitle = document.getElementById('driverSubtitle');
+
+        if (!entryA || !entryB) {
+          list.innerHTML = `<p class="text-xs text-muted">No comparison data available.</p>`;
+          netChip.textContent = '--';
+          return;
+        }
+
+        const valA = getTotal(entryA);
+        const valB = getTotal(entryB);
+        const net = valB - valA;
+        const netTone = getDeltaTone(net, metric.higherIsBetter);
+
+        subtitle.textContent = `${formatMonth(entryA.key)} → ${formatMonth(entryB.key)} shift by category`;
+        netChip.className = `rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tabular ${netTone.bg} ${netTone.text} ${netTone.border}`;
+        netChip.textContent = formatValue(net, metric.unit, true);
+
+        const items = metric.categories.map((name, idx) => {
+          const a = Number(entryA.values[idx]) || 0;
+          const b = Number(entryB.values[idx]) || 0;
+          const d = b - a;
+          const p = a === 0 ? (b === 0 ? 0 : Infinity) : (d / a) * 100;
+          return { name, a, b, d, p };
+        }).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+
+        const maxAbsDelta = Math.max(...items.map(i => Math.abs(i.d)), 1);
+
+        list.innerHTML = items.map(item => {
+          const tone = getDeltaTone(item.d, metric.higherIsBetter);
+          const widthPct = Math.max(item.d === 0 ? 0 : 6, (Math.abs(item.d) / maxAbsDelta) * 100);
+          return `
+            <div class="glass-sub group rounded-xl p-3 transition hover:border-cyan/35">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-ink">${escapeHtml(item.name)}</span>
+                <span class="font-mono font-semibold tabular ${tone.text}">${formatValue(item.d, metric.unit, true)}</span>
+              </div>
+              <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                <div class="h-full rounded-full transition-all duration-500 ease-out" style="width:${widthPct}%; background-color:${tone.hex}; box-shadow: 0 0 10px ${tone.glow};"></div>
+              </div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px] text-muted tabular">
+                <span>${formatCompact(item.a, metric.unit)} → <strong class="text-white">${formatCompact(item.b, metric.unit)}</strong></span>
+                <span class="font-mono font-medium ${tone.text}">${formatPercent(item.p)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Annual KPIs
+        const total = sorted.reduce((s, e) => s + getTotal(e), 0);
+        document.getElementById('kpiTotal').textContent = formatCompact(total, metric.unit);
+        const peak = sorted.reduce((best, e) => getTotal(e) > getTotal(best) ? e : best, sorted[0]);
+        document.getElementById('kpiPeak').textContent = peak ? formatMonth(peak.key) : '--';
+        document.getElementById('kpiPeakVal').textContent = peak ? formatValue(getTotal(peak), metric.unit) : '--';
+      }
+
+      // Render Context Notes Pair
+      function renderPairNotes(metric, entryA, entryB) {
+        const wrap = document.getElementById('pairNotesGrid');
+        if (!entryA || !entryB) {
+          wrap.innerHTML = '';
+          return;
+        }
+        const renderNoteCard = (entry, tag, dotClass) => `
+          <div class="glass-sub flex items-start justify-between gap-2 rounded-xl p-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <span class="h-2 w-2 rounded-full ${dotClass}"></span>
+                <span>${tag} · ${formatMonth(entry.key)}</span>
+              </div>
+              <p class="mt-1 text-xs leading-relaxed text-slate-300">${entry.note ? escapeHtml(entry.note) : '<span class="italic text-muted">No note recorded yet.</span>'}</p>
+            </div>
+            <button type="button" data-edit-key="${entry.key}" class="quick-edit-btn shrink-0 rounded-lg p-1.5 text-muted transition hover:bg-white/10 hover:text-cyan" title="Edit ${formatMonth(entry.key)}">
+              <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+        `;
+        wrap.innerHTML = renderNoteCard(entryA, 'Baseline A', 'bg-slate-400') + renderNoteCard(entryB, 'Compare B', 'bg-cyan');
+        wrap.querySelectorAll('.quick-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => openDrawer('edit', btn.dataset.editKey));
+        });
+        lucide.createIcons({ nodes: [wrap] });
+      }
+
+      // Render Monthly Chart (Chart.js)
+      function renderChart(metric, sorted, entryA, entryB) {
+        document.getElementById('chartTitle').textContent = `Monthly ${metric.label}`;
+        document.getElementById('chartCountBadge').textContent = `${sorted.length} ${sorted.length === 1 ? 'month' : 'months'}`;
+
+        const values = sorted.map(getTotal);
+        const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+        document.getElementById('chartAvgVal').textContent = formatCompact(avg, metric.unit);
+
+        const diff = getTotal(entryB) - getTotal(entryA);
+        const tone = getDeltaTone(diff, metric.higherIsBetter);
+
+        const barBtn = document.getElementById('chartBarBtn');
+        const lineBtn = document.getElementById('chartLineBtn');
+        const isBar = appState.chartType === 'bar';
+        barBtn.className = `inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs transition ${isBar ? 'bg-cyan/20 font-semibold text-cyan' : 'font-medium text-muted hover:text-ink'}`;
+        lineBtn.className = `inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs transition ${!isBar ? 'bg-cyan/20 font-semibold text-cyan' : 'font-medium text-muted hover:text-ink'}`;
+
+        const labels = sorted.map(e => formatMonth(e.key, 'compact'));
+        const avgSeries = sorted.map(() => Math.round(avg));
+
+        const bgColors = sorted.map(e => {
+          if (e.key === metric.selectedB) return tone.fillHex;
+          if (e.key === metric.selectedA) return 'rgba(148, 163, 184, 0.55)';
+          return 'rgba(148, 163, 184, 0.14)';
+        });
+
+        const borderColors = sorted.map(e => {
+          if (e.key === metric.selectedB) return tone.hex;
+          if (e.key === metric.selectedA) return 'rgba(226, 232, 240, 0.7)';
+          return 'rgba(148, 163, 184, 0.22)';
+        });
+
+        const pointRadii = sorted.map(e => (e.key === metric.selectedA || e.key === metric.selectedB) ? 7 : 4);
+        const pointColors = sorted.map(e => {
+          if (e.key === metric.selectedB) return tone.hex;
+          if (e.key === metric.selectedA) return '#CBD5E1';
+          return '#475569';
+        });
+
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        if (chartInstance) {
+          chartInstance.destroy();
+        }
+
+        const activeTheme = getActiveTheme();
+        const lineGrad = ctx.createLinearGradient(0, 0, 0, 290);
+        lineGrad.addColorStop(0, `rgba(${activeTheme.accentRgb.replace(/ /g, ', ')}, 0.30)`);
+        lineGrad.addColorStop(1, `rgba(${activeTheme.accentRgb.replace(/ /g, ', ')}, 0.0)`);
+
+        const primaryDataset = isBar ? {
+          label: metric.label,
+          data: values,
+          backgroundColor: bgColors,
+          borderColor: borderColors,
+          borderWidth: 1.5,
+          borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+          borderSkipped: false,
+          maxBarThickness: 46,
+          order: 2
+        } : {
+          label: metric.label,
+          data: values,
+          type: 'line',
+          borderColor: activeTheme.accentHex,
+          borderWidth: 2.5,
+          backgroundColor: lineGrad,
+          fill: true,
+          tension: 0.34,
+          pointRadius: pointRadii,
+          pointHoverRadius: 9,
+          pointBackgroundColor: pointColors,
+          pointBorderColor: '#060A13',
+          pointBorderWidth: 2,
+          order: 2
+        };
+
+        // Custom inline plugin to draw glowing A / B badges over selected bars/points
+        const selectionBadgePlugin = {
+          id: 'selectionBadge',
+          afterDatasetsDraw(chart) {
+            const meta = chart.getDatasetMeta(0);
+            if (!meta || !meta.data) return;
+            const c = chart.ctx;
+            c.save();
+            c.font = '700 10px "JetBrains Mono", monospace';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+
+            sorted.forEach((entry, i) => {
+              const isA = entry.key === metric.selectedA;
+              const isB = entry.key === metric.selectedB;
+              if (!isA && !isB) return;
+              const el = meta.data[i];
+              if (!el) return;
+              const label = isA && isB ? 'A=B' : (isA ? 'A' : 'B');
+              const y = Math.max(14, el.y - 16);
+              const w = label.length > 1 ? 30 : 20;
+              const h = 18;
+              c.shadowColor = isB ? tone.hex : 'rgba(203, 213, 225, 0.5)';
+              c.shadowBlur = isB ? 12 : 6;
+              c.fillStyle = isB ? tone.hex : '#CBD5E1';
+              roundRect(c, el.x - w / 2, y - h / 2, w, h, 5);
+              c.fill();
+              c.shadowBlur = 0;
+              c.fillStyle = '#060A13';
+              c.fillText(label, el.x, y + 0.5);
+            });
+            c.restore();
+          }
+        };
+
+        chartInstance = new Chart(ctx, {
+          type: isBar ? 'bar' : 'line',
+          data: {
+            labels,
+            datasets: [
+              primaryDataset,
+              {
+                label: 'Average',
+                data: avgSeries,
+                type: 'line',
+                borderColor: 'rgba(var(--accent-rgb), 0.5)',
+                borderWidth: 1.25,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                fill: false,
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 26, right: 6, left: 0, bottom: 0 } },
+            animation: { duration: 420, easing: 'easeOutQuart' },
+            onClick: (event, elements) => {
+              if (!elements.length) return;
+              const idx = elements[0].index;
+              const clicked = sorted[idx];
+              if (!clicked) return;
+              if (appState.nextPickSlot === 'A') {
+                metric.selectedA = clicked.key;
+                appState.nextPickSlot = 'B';
+                showToast(`Baseline A set to ${formatMonth(clicked.key)}. Now click a month for B.`);
+              } else {
+                metric.selectedB = clicked.key;
+                appState.nextPickSlot = 'A';
+                showToast(`Compare B set to ${formatMonth(clicked.key)}.`, 'success');
+              }
+              saveState();
+              renderAll();
+            },
+            onHover: (event, elements) => {
+              event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: `rgba(${activeTheme.panelRgb.replace(/ /g, ', ')}, 0.96)`,
+                borderColor: `rgba(${activeTheme.accentRgb.replace(/ /g, ', ')}, 0.45)`,
+                borderWidth: 1,
+                titleColor: activeTheme.accentHex,
+                bodyColor: '#F1F5F9',
+                padding: 12,
+                cornerRadius: 10,
+                displayColors: false,
+                titleFont: { family: '"Space Grotesk", sans-serif', size: 12, weight: '700' },
+                bodyFont: { family: '"JetBrains Mono", monospace', size: 11 },
+                filter: (item) => item.datasetIndex === 0,
+                callbacks: {
+                  title: (items) => formatMonth(sorted[items[0].dataIndex].key, 'full'),
+                  label: (item) => {
+                    const entry = sorted[item.dataIndex];
+                    const v = getTotal(entry);
+                    const baseVal = getTotal(entryA);
+                    const d = v - baseVal;
+                    const p = baseVal === 0 ? 0 : (d / baseVal) * 100;
+                    const tag = entry.key === metric.selectedA ? ' [Baseline A]' : entry.key === metric.selectedB ? ' [Compare B]' : '';
+                    const lines = [`Value: ${formatValue(v, metric.unit)}${tag}`];
+                    if (entryA && entry.key !== entryA.key) {
+                      lines.push(`vs ${formatMonth(entryA.key)}: ${formatValue(d, metric.unit, true)} (${formatPercent(p)})`);
+                    }
+                    lines.push(`Click → set ${appState.nextPickSlot === 'A' ? 'Baseline A' : 'Compare B'}`);
+                    return lines;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                border: { color: 'rgba(148, 163, 184, 0.16)' },
+                ticks: {
+                  color: '#94A3B8',
+                  font: { family: '"JetBrains Mono", monospace', size: 10.5 }
+                }
+              },
+              y: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: 'rgba(148, 163, 184, 0.09)' },
+                ticks: {
+                  color: '#94A3B8',
+                  font: { family: '"JetBrains Mono", monospace', size: 10.5 },
+                  callback: (v) => formatCompact(v, metric.unit)
+                }
+              }
+            }
+          },
+          plugins: [selectionBadgePlugin]
+        });
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Render Ledger Table
+      function renderLedger(metric, sorted) {
+        const tbody = document.getElementById('ledgerBody');
+        const empty = document.getElementById('ledgerEmpty');
+
+        const enriched = sorted.map((entry, idx) => {
+          const val = getTotal(entry);
+          const prev = idx > 0 ? getTotal(sorted[idx - 1]) : null;
+          const momDiff = prev !== null ? val - prev : null;
+          const momPct = prev && prev !== 0 ? (momDiff / prev) * 100 : null;
+          let maxCatIdx = 0;
+          let maxCatVal = -Infinity;
+          entry.values.forEach((v, i) => {
+            if ((Number(v) || 0) > maxCatVal) {
+              maxCatVal = Number(v) || 0;
+              maxCatIdx = i;
+            }
+          });
+          return {
+            ...entry,
+            total: val,
+            momDiff,
+            momPct,
+            topDriver: metric.categories[maxCatIdx] || '--'
+          };
+        });
+
+        const q = uiState.search.trim().toLowerCase();
+        let rows = enriched.filter(row => {
+          if (uiState.filter === 'up' && !(row.momDiff !== null && row.momDiff > 0)) return false;
+          if (uiState.filter === 'down' && !(row.momDiff !== null && row.momDiff < 0)) return false;
+          if (uiState.filter === 'selected' && row.key !== metric.selectedA && row.key !== metric.selectedB) return false;
+          if (q) {
+            const hay = `${formatMonth(row.key, 'full')} ${row.key} ${row.note || ''} ${row.topDriver}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        rows.sort((a, b) => {
+          let cmp = 0;
+          if (uiState.sortBy === 'date') cmp = a.key.localeCompare(b.key);
+          else if (uiState.sortBy === 'value') cmp = a.total - b.total;
+          else if (uiState.sortBy === 'mom') cmp = (a.momDiff ?? -Infinity) - (b.momDiff ?? -Infinity);
+          return uiState.sortDir === 'asc' ? cmp : -cmp;
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === uiState.filter;
+          btn.className = `filter-btn rounded-lg px-2.5 py-1.5 transition ${active ? 'bg-cyan/20 font-semibold text-cyan' : 'font-medium text-muted hover:text-ink'}`;
+        });
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          lucide.createIcons({ nodes: [empty] });
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = rows.map(row => {
+          const isA = row.key === metric.selectedA;
+          const isB = row.key === metric.selectedB;
+          const momTone = row.momDiff === null ? null : getDeltaTone(row.momDiff, metric.higherIsBetter);
+
+          const badges = [];
+          if (isA) badges.push(`<span class="rounded bg-slate-300 px-1.5 py-0.5 font-mono text-[10px] font-bold text-void">A</span>`);
+          if (isB) badges.push(`<span class="rounded bg-cyan px-1.5 py-0.5 font-mono text-[10px] font-bold text-void">B</span>`);
+
+          const momHtml = row.momDiff === null
+            ? `<span class="font-mono text-[11px] text-muted">Start</span>`
+            : `<span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tabular ${momTone.bg} ${momTone.text} ${momTone.border}">
+                ${row.momDiff > 0 ? '↑' : row.momDiff < 0 ? '↓' : '→'} ${formatPercent(row.momPct)}
+              </span>`;
+
+          return `
+            <tr class="group transition hover:bg-white/[0.04] ${isA || isB ? 'bg-cyan/[0.04]' : ''}">
+              <td class="whitespace-nowrap py-3 pr-3 font-medium text-white">
+                <div class="flex items-center gap-2">
+                  <span>${formatMonth(row.key)}</span>
+                  ${badges.join('')}
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-3 py-3 text-right font-mono font-semibold tabular text-white">
+                ${formatValue(row.total, metric.unit)}
+              </td>
+              <td class="whitespace-nowrap px-3 py-3 text-right">
+                ${momHtml}
+              </td>
+              <td class="whitespace-nowrap px-3 py-3 text-xs text-slate-300">
+                ${escapeHtml(row.topDriver)}
+              </td>
+              <td class="max-w-[240px] truncate px-3 py-3 text-xs text-muted" title="${escapeHtml(row.note || '')}">
+                ${row.note ? escapeHtml(row.note) : '<span class="opacity-40">—</span>'}
+              </td>
+              <td class="whitespace-nowrap py-3 pl-3 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-set-a="${row.key}" class="rounded-md border border-hairline bg-subtle px-1.5 py-1 font-mono text-[10px] font-semibold text-muted transition hover:border-slate-300 hover:text-white" title="Set as Baseline A">A</button>
+                  <button type="button" data-set-b="${row.key}" class="rounded-md border border-hairline bg-subtle px-1.5 py-1 font-mono text-[10px] font-semibold text-muted transition hover:border-cyan hover:text-cyan" title="Set as Compare B">B</button>
+                  <button type="button" data-edit="${row.key}" class="rounded-md p-1.5 text-muted transition hover:bg-white/10 hover:text-cyan" title="Edit ${formatMonth(row.key)}">
+                    <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                  </button>
+                  <button type="button" data-delete="${row.key}" class="rounded-md p-1.5 text-muted transition hover:bg-down-bg hover:text-down" title="Delete ${formatMonth(row.key)}">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-set-a]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            metric.selectedA = btn.dataset.setA;
+            saveState();
+            renderAll();
+            showToast(`Baseline A set to ${formatMonth(metric.selectedA)}`);
+          });
+        });
+        tbody.querySelectorAll('[data-set-b]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            metric.selectedB = btn.dataset.setB;
+            saveState();
+            renderAll();
+            showToast(`Compare B set to ${formatMonth(metric.selectedB)}`, 'success');
+          });
+        });
+        tbody.querySelectorAll('[data-edit]').forEach(btn => {
+          btn.addEventListener('click', () => openDrawer('edit', btn.dataset.edit));
+        });
+        tbody.querySelectorAll('[data-delete]').forEach(btn => {
+          btn.addEventListener('click', () => confirmDeleteMonth(btn.dataset.delete));
+        });
+
+        lucide.createIcons({ nodes: [tbody] });
+      }
+
+      // Main Render Loop
+      function renderAll() {
+        const metric = getCurrentMetric();
+        ensureValidSelection(metric);
+        const sorted = sortEntries(metric.entries);
+        const entryA = sorted.find(e => e.key === metric.selectedA) || null;
+        const entryB = sorted.find(e => e.key === metric.selectedB) || null;
+
+        renderMetricTabs();
+        renderSelectors(metric, sorted);
+        renderHero(metric, entryA, entryB);
+        renderChart(metric, sorted, entryA, entryB);
+        renderDrivers(metric, sorted, entryA, entryB);
+        renderPairNotes(metric, entryA, entryB);
+        renderLedger(metric, sorted);
+      }
+
+      // Drawer Logic (Add / Edit)
+      function openDrawer(mode, key = '') {
+        const metric = getCurrentMetric();
+        const formMode = document.getElementById('formMode');
+        const origKey = document.getElementById('formOriginalKey');
+        const monthInput = document.getElementById('formMonthInput');
+        const noteInput = document.getElementById('formNoteInput');
+        const catWrap = document.getElementById('formCategoriesWrap');
+        const delBtn = document.getElementById('deleteMonthFromDrawerBtn');
+
+        document.getElementById('formMonthError').classList.add('hidden');
+        document.getElementById('formCatError').classList.add('hidden');
+
+        formMode.value = mode;
+        origKey.value = key;
+
+        let values = metric.categories.map(() => '');
+        if (mode === 'edit') {
+          const entry = metric.entries.find(e => e.key === key);
+          if (!entry) return;
+          document.getElementById('drawerTitle').textContent = `Edit ${formatMonth(key)}`;
+          document.getElementById('drawerSubtitle').textContent = `Adjust ${metric.label.toLowerCase()} figures and notes.`;
+          monthInput.value = key;
+          noteInput.value = entry.note || '';
+          values = entry.values;
+          delBtn.classList.remove('invisible');
+        } else {
+          const sorted = sortEntries(metric.entries);
+          let suggested = '2027-01';
+          if (sorted.length > 0) {
+            const [ly, lm] = sorted[sorted.length - 1].key.split('-').map(Number);
+            suggested = lm === 12 ? `${ly + 1}-01` : `${ly}-${String(lm + 1).padStart(2, '0')}`;
+          }
+          document.getElementById('drawerTitle').textContent = `Add ${metric.label} Month`;
+          document.getElementById('drawerSubtitle').textContent = `Add a new month to compare immediately.`;
+          monthInput.value = suggested;
+          noteInput.value = '';
+          delBtn.classList.add('invisible');
+        }
+
+        document.getElementById('noteCharCount').textContent = String(noteInput.value.length);
+
+        catWrap.innerHTML = metric.categories.map((cat, idx) => `
+          <div class="flex items-center justify-between gap-3">
+            <label for="catInput_${idx}" class="text-xs font-medium text-ink">${escapeHtml(cat)}</label>
+            <div class="relative w-36">
+              ${metric.unit === 'currency' ? '<span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-muted">$</span>' : ''}
+              <input id="catInput_${idx}" data-cat-idx="${idx}" type="number" min="0" step="1" value="${values[idx] ?? ''}" placeholder="0" class="cat-input w-full rounded-lg border border-hairline bg-subtle py-1.5 ${metric.unit === 'currency' ? 'pl-6' : 'pl-3'} pr-2.5 text-right font-mono text-xs font-semibold tabular text-white" />
+            </div>
+          </div>
+        `).join('');
+
+        const updateTotalPreview = () => {
+          let total = 0;
+          catWrap.querySelectorAll('.cat-input').forEach(inp => {
+            total += Math.max(0, Number(inp.value) || 0);
+          });
+          document.getElementById('formComputedTotal').textContent = formatValue(total, metric.unit);
+        };
+        catWrap.querySelectorAll('.cat-input').forEach(inp => {
+          inp.addEventListener('input', updateTotalPreview);
+        });
+        updateTotalPreview();
+
+        const backdrop = document.getElementById('drawerBackdrop');
+        const drawer = document.getElementById('monthDrawer');
+        backdrop.classList.remove('pointer-events-none', 'opacity-0');
+        drawer.classList.remove('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'false');
+        setTimeout(() => monthInput.focus(), 120);
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('pointer-events-none', 'opacity-0');
+        const drawer = document.getElementById('monthDrawer');
+        drawer.classList.add('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function openConfirm(title, message, onConfirm, okLabel = 'Delete') {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okLabel;
+        pendingConfirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      function confirmDeleteMonth(key) {
+        const metric = getCurrentMetric();
+        if (metric.entries.length <= 2) {
+          showToast('Keep at least two months to compare.', 'warn');
+          return;
+        }
+        openConfirm(
+          `Delete ${formatMonth(key)}?`,
+          `This removes ${formatMonth(key, 'full')} from ${metric.label}. You can restore everything anytime using Reset Demo Data.`,
+          () => {
+            metric.entries = metric.entries.filter(e => e.key !== key);
+            ensureValidSelection(metric);
+            saveState();
+            closeDrawer();
+            renderAll();
+            showToast(`Removed ${formatMonth(key)} from ${metric.label}.`, 'warn');
+          },
+          'Delete Month'
+        );
+      }
+
+      function exportCsv() {
+        const metric = getCurrentMetric();
+        const sorted = sortEntries(metric.entries);
+        const header = ['Month', ...metric.categories, 'Total', 'Note'];
+        const lines = [header.join(',')];
+        sorted.forEach(e => {
+          const total = getTotal(e);
+          const safeNote = `"${String(e.note || '').replace(/"/g, '""')}"`;
+          lines.push([e.key, ...e.values, total, safeNote].join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vero_${metric.id}_monthly.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${metric.label} CSV.`, 'success');
+      }
+
+      function pulseCard(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('highlight-ring-active');
+        setTimeout(() => el.classList.remove('highlight-ring-active'), 1800);
+      }
+
+      function bindEvents() {
+        document.getElementById('selectMonthA').addEventListener('change', (e) => {
+          getCurrentMetric().selectedA = e.target.value;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('selectMonthB').addEventListener('change', (e) => {
+          getCurrentMetric().selectedB = e.target.value;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('slotTargetA').addEventListener('click', () => {
+          appState.nextPickSlot = 'A';
+          renderSelectors(getCurrentMetric(), sortEntries(getCurrentMetric().entries));
+          showToast('Click any bar on the chart to set Baseline A.');
+        });
+
+        document.getElementById('slotTargetB').addEventListener('click', () => {
+          appState.nextPickSlot = 'B';
+          renderSelectors(getCurrentMetric(), sortEntries(getCurrentMetric().entries));
+          showToast('Click any bar on the chart to set Compare B.');
+        });
+
+        document.getElementById('swapMonthsBtn').addEventListener('click', () => {
+          const metric = getCurrentMetric();
+          const tmp = metric.selectedA;
+          metric.selectedA = metric.selectedB;
+          metric.selectedB = tmp;
+          saveState();
+          renderAll();
+          showToast(`Swapped: ${formatMonth(metric.selectedA)} → ${formatMonth(metric.selectedB)}`);
+        });
+
+        // Interactive Highlight Card Buttons
+        document.getElementById('pulseTypographyBtn').addEventListener('click', () => {
+          pulseCard('verdictCard');
+          showToast('Notice tabular numerals & glass surface hierarchy on the verdict banner.');
+        });
+
+        document.getElementById('demoPolarityBtn').addEventListener('click', () => {
+          appState.activeMetric = appState.activeMetric === 'costs' ? 'revenue' : 'costs';
+          saveState();
+          renderAll();
+          pulseCard('chartCard');
+          const m = getCurrentMetric();
+          showToast(
+            m.higherIsBetter
+              ? 'Switched to Revenue (Higher is better).'
+              : 'Switched to Operating Cost (Lower is better — drops turn emerald!).',
+            'success'
+          );
+        });
+
+        // Quick Presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const metric = getCurrentMetric();
+            const sorted = sortEntries(metric.entries);
+            if (sorted.length < 2) return;
+            const p = btn.dataset.preset;
+            if (p === 'latest-mom') {
+              metric.selectedA = sorted[sorted.length - 2].key;
+              metric.selectedB = sorted[sorted.length - 1].key;
+            } else if (p === 'first-last') {
+              metric.selectedA = sorted[0].key;
+              metric.selectedB = sorted[sorted.length - 1].key;
+            } else if (p === 'peak-low') {
+              const low = sorted.reduce((m, e) => getTotal(e) < getTotal(m) ? e : m, sorted[0]);
+              const peak = sorted.reduce((m, e) => getTotal(e) > getTotal(m) ? e : m, sorted[0]);
+              metric.selectedA = low.key;
+              metric.selectedB = peak.key;
+            } else if (p === 'h1-h2') {
+              const mid = Math.floor(sorted.length / 2) - 1;
+              metric.selectedA = sorted[Math.max(0, mid)].key;
+              metric.selectedB = sorted[sorted.length - 1].key;
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Chart Type Switch
+        document.getElementById('chartBarBtn').addEventListener('click', () => {
+          appState.chartType = 'bar';
+          saveState();
+          renderAll();
+        });
+        document.getElementById('chartLineBtn').addEventListener('click', () => {
+          appState.chartType = 'line';
+          saveState();
+          renderAll();
+        });
+
+        // Search & Filter
+        document.getElementById('ledgerSearch').addEventListener('input', (e) => {
+          uiState.search = e.target.value;
+          renderLedger(getCurrentMetric(), sortEntries(getCurrentMetric().entries));
+        });
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.filter = btn.dataset.filter;
+            renderLedger(getCurrentMetric(), sortEntries(getCurrentMetric().entries));
+          });
+        });
+        document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+          uiState.search = '';
+          uiState.filter = 'all';
+          document.getElementById('ledgerSearch').value = '';
+          renderLedger(getCurrentMetric(), sortEntries(getCurrentMetric().entries));
+        });
+
+        // Sort Buttons
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const col = btn.dataset.sort;
+            if (uiState.sortBy === col) {
+              uiState.sortDir = uiState.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              uiState.sortBy = col;
+              uiState.sortDir = col === 'date' ? 'asc' : 'desc';
+            }
+            renderLedger(getCurrentMetric(), sortEntries(getCurrentMetric().entries));
+          });
+        });
+
+        // Header Actions
+        document.getElementById('addMonthBtn').addEventListener('click', () => openDrawer('add'));
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+        // Drawer Events
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+        document.getElementById('cancelDrawerBtn').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+        document.getElementById('formNoteInput').addEventListener('input', (e) => {
+          document.getElementById('noteCharCount').textContent = String(e.target.value.length);
+        });
+        document.getElementById('deleteMonthFromDrawerBtn').addEventListener('click', () => {
+          confirmDeleteMonth(document.getElementById('formOriginalKey').value);
+        });
+
+        // Save Form
+        document.getElementById('monthForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const metric = getCurrentMetric();
+          const mode = document.getElementById('formMode').value;
+          const origKey = document.getElementById('formOriginalKey').value;
+          const newKey = document.getElementById('formMonthInput').value.trim();
+          const note = document.getElementById('formNoteInput').value.trim();
+          const monthErr = document.getElementById('formMonthError');
+          const catErr = document.getElementById('formCatError');
+
+          monthErr.classList.add('hidden');
+          catErr.classList.add('hidden');
+
+          if (!/^\d{4}-\d{2}$/.test(newKey)) {
+            monthErr.textContent = 'Please select a valid month (YYYY-MM).';
+            monthErr.classList.remove('hidden');
+            return;
+          }
+
+          const duplicate = metric.entries.some(item => item.key === newKey && (mode === 'add' || item.key !== origKey));
+          if (duplicate) {
+            monthErr.textContent = `${formatMonth(newKey)} already exists. Edit it from the ledger instead.`;
+            monthErr.classList.remove('hidden');
+            return;
+          }
+
+          const values = [];
+          let hasNeg = false;
+          document.querySelectorAll('.cat-input').forEach(inp => {
+            const v = Number(inp.value === '' ? 0 : inp.value);
+            if (!isFinite(v) || v < 0) hasNeg = true;
+            values.push(Math.round(Math.max(0, v)));
+          });
+
+          if (hasNeg) {
+            catErr.textContent = 'Category values must be zero or positive numbers.';
+            catErr.classList.remove('hidden');
+            return;
+          }
+
+          if (mode === 'edit') {
+            const idx = metric.entries.findIndex(item => item.key === origKey);
+            if (idx >= 0) {
+              metric.entries[idx] = { key: newKey, values, note };
+              if (metric.selectedA === origKey) metric.selectedA = newKey;
+              if (metric.selectedB === origKey) metric.selectedB = newKey;
+            }
+            showToast(`Updated ${formatMonth(newKey)}.`, 'success');
+          } else {
+            metric.entries.push({ key: newKey, values, note });
+            metric.selectedB = newKey;
+            showToast(`Added ${formatMonth(newKey)} and selected it as Compare B.`, 'success');
+          }
+
+          saveState();
+          closeDrawer();
+          renderAll();
+        });
+
+        // Confirm Modal Events
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = pendingConfirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirmModal') closeConfirm();
+        });
+
+        // Reset Demo Data
+        document.getElementById('resetDemoBtn').addEventListener('click', () => {
+          openConfirm(
+            'Reset demo data?',
+            'This restores all default 2026 metrics, notes, and category breakdowns, clearing any local edits.',
+            () => {
+              appState = deepClone(DEFAULT_DATA);
+              applyTheme(appState.theme);
+              uiState.search = '';
+              uiState.filter = 'all';
+              document.getElementById('ledgerSearch').value = '';
+              saveState();
+              renderAll();
+              showToast('Demo data restored.', 'success');
+            },
+            'Reset Data'
+          );
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target.tagName || '').toLowerCase();
+          if (e.key === 'Escape') {
+            closeDrawer();
+            closeConfirm();
+            return;
+          }
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          if (e.key.toLowerCase() === 's') {
+            document.getElementById('swapMonthsBtn').click();
+          }
+        });
+      }
+
+      // Theme switcher handler
+      document.querySelectorAll('.theme-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.theme);
+          saveState();
+          renderAll();
+          showToast(`Switched palette to ${getActiveTheme().name}.`, 'info');
+        });
+      });
+
+      // Initialize
+      applyTheme(appState.theme || 'ultraviolet');
+      bindEvents();
+      renderAll();
+      lucide.createIcons();
+    })();
+  </script>
 </body>
 </html>
